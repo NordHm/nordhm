@@ -94,9 +94,10 @@
 <footer>© 2026 Магазин «Стиль». Цены на сайте не являются публичной офертой.</footer>
 
 <script>
-const WHATSAPP_PHONE = "79991764395";
 const SHEET_ID = "1I0o0F0eZ2-LQr6zzMDjCUtgbDYhZm0EDmMDqIZVyGQg";
 const SHEET_NAME = "Лист1";   // точное имя листа внизу таблицы
+
+// Порядок кнопок на сайте
 const CATEGORIES = [
   "Зимняя одежда",
   "Летняя одежда",
@@ -105,11 +106,10 @@ const CATEGORIES = [
   "Аксессуары"
 ];
 
-// Старые названия из таблицы приводятся к пяти разделам.
-// Ключи пишите строчными буквами.
+// Старые названия из таблицы -> пять разделов (ключи строчными)
 const CATEGORY_ALIASES = {
   "костюмы зимние": "Зимняя одежда",
-  "костюмы демисезонные": "Зимняя одежда",   // поменяйте на "Летняя одежда", если нужно
+  "костюмы демисезонные": "Зимняя одежда",   // при желании поменяйте на "Летняя одежда"
   "куртки": "Зимняя одежда",
   "жилеты": "Зимняя одежда",
   "брюки и полукомбинезоны": "Зимняя одежда",
@@ -130,6 +130,7 @@ function normalizeCategory(raw) {
   const exact = CATEGORIES.find(c => c.toLowerCase() === key);
   return exact || String(raw).trim();
 }
+
 const grid = document.getElementById("grid");
 const empty = document.getElementById("empty");
 const searchInput = document.getElementById("search");
@@ -163,7 +164,6 @@ function loadFromGoogleSheets() {
       return r.text();
     })
     .then(text => {
-      // срезаем обёртку google.visualization.Query.setResponse( ... );
       const start = text.indexOf("{");
       const end = text.lastIndexOf("}");
       if (start === -1) throw new Error("Неожиданный ответ Google Sheets");
@@ -175,9 +175,6 @@ function loadFromGoogleSheets() {
       if (["title", "наименование", "название"].includes(firstTitle)) rows = rows.slice(1);
 
       products = rows.map((row, idx) => {
-       if (activeCategory !== "Все" && !products.some(p => p.category === activeCategory)) {
-  activeCategory = "Все";
-}
         const c = row.c || [];
         return {
           id: cellValue(c[0]) || idx + 1,
@@ -191,24 +188,12 @@ function loadFromGoogleSheets() {
         };
       }).filter(p => p.title);
 
-     function renderCategories() {
-  const counts = {};
-  products.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+      // если выбранного раздела больше нет — вернуться на «Все»
+      if (activeCategory !== "Все" && !products.some(p => p.category === activeCategory)) {
+        activeCategory = "Все";
+      }
 
-  // сначала пять основных разделов, затем всё, что не попало в список
-  const extras = Object.keys(counts).filter(c => !CATEGORIES.includes(c)).sort();
-  const order = ["Все", ...CATEGORIES.filter(c => counts[c]), ...extras];
-
-  categoriesEl.innerHTML = "";
-  order.forEach(cat => {
-    const n = cat === "Все" ? products.length : counts[cat];
-    const btn = document.createElement("button");
-    btn.textContent = `${cat} (${n})`;
-    if (cat === activeCategory) btn.classList.add("active");
-    btn.onclick = () => { activeCategory = cat; renderCategories(); renderProducts(); };
-    categoriesEl.appendChild(btn);
-  });
-}
+      renderCategories();
       renderProducts();
     })
     .catch(err => {
@@ -219,17 +204,22 @@ function loadFromGoogleSheets() {
 }
 
 function priceHtml(p) {
-  // показываем зачёркнутую цену только если она реально выше текущей
   const hasDiscount = p.oldPrice && p.oldPrice > p.price;
   return formatPrice(p.price) + (hasDiscount ? `<span class="old-price">${formatPrice(p.oldPrice)}</span>` : "");
 }
 
 function renderCategories() {
-  const cats = ["Все", ...new Set(products.map(p => p.category))];
+  const counts = {};
+  products.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+
+  const extras = Object.keys(counts).filter(c => !CATEGORIES.includes(c)).sort();
+  const order = ["Все", ...CATEGORIES.filter(c => counts[c]), ...extras];
+
   categoriesEl.innerHTML = "";
-  cats.forEach(cat => {
+  order.forEach(cat => {
+    const n = cat === "Все" ? products.length : counts[cat];
     const btn = document.createElement("button");
-    btn.textContent = cat;
+    btn.textContent = `${cat} (${n})`;
     if (cat === activeCategory) btn.classList.add("active");
     btn.onclick = () => { activeCategory = cat; renderCategories(); renderProducts(); };
     categoriesEl.appendChild(btn);
@@ -274,8 +264,6 @@ function openModal(p) {
   document.getElementById("m-price").innerHTML = priceHtml(p);
   document.getElementById("m-desc").textContent = p.description;
   document.getElementById("m-sizes").innerHTML = p.sizes.map(s => `<span>${s}</span>`).join("");
-  const text = `Здравствуйте! Хочу заказать: ${p.title} (арт. ${p.id}), ${formatPrice(p.price)}. Размер: `;
-  document.getElementById("m-order").href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
   modal.classList.add("open");
 }
 
