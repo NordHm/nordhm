@@ -48,6 +48,72 @@
     .modal-content img { max-height: 50vh; }
     header h1 { font-size: 1.5rem; }
   }
+ :root {
+  --nord-navy: #17365d;
+  --nord-blue: #2563a6;
+  --nord-light: #eaf3fc;
+  --nord-border: #d4e1ef;
+  --nord-text: #23364a;
+}
+
+body { background: #fff; color: var(--nord-text); }
+
+header {
+  background: var(--nord-light);
+  color: var(--nord-navy);
+  border-bottom: 1px solid var(--nord-border);
+}
+
+header p { opacity: 1; }
+.contacts a { color: var(--nord-navy); border: 1px solid var(--nord-border); }
+.catalog-title { color: var(--nord-navy); margin-bottom: 16px; }
+
+.toolbar input, .toolbar select { border-color: var(--nord-border); }
+.categories button { border-color: var(--nord-border); color: var(--nord-navy); }
+.categories button:hover { background: var(--nord-light); }
+
+.categories button.active, .order-btn, .business-trigger {
+  background: var(--nord-blue);
+  border-color: var(--nord-blue);
+  color: #fff;
+}
+
+.card { border: 1px solid var(--nord-border); }
+.card-price { color: var(--nord-navy); }
+
+.business-trigger, .business-close {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  border: 1px solid var(--nord-blue);
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.business-trigger:hover, .order-btn:hover { background: var(--nord-navy); }
+:focus-visible { outline: 3px solid var(--nord-blue); outline-offset: 3px; }
+
+.business-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto; /* Центрирование с учётом вашего сброса * { margin: 0 } */
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(18px, 5vw, 28px);
+  border: 1px solid var(--nord-border);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--nord-text);
+  box-shadow: 0 16px 48px rgb(23 54 93 / 20%);
+}
+
+.business-dialog::backdrop { background: rgb(14 35 61 / 55%); }
+.business-dialog h2 { color: var(--nord-navy); margin-bottom: 12px; }
+.business-dialog p + p { margin-top: 10px; }
+.business-dialog a { color: var(--nord-blue); font-weight: 600; }
+.business-dialog form { margin-top: 20px; text-align: right; }
+.business-close { background: var(--nord-light); color: var(--nord-navy); }
 </style>
 </head>
 <body>
@@ -57,10 +123,15 @@
   <p>Спецодежда в Ханты-Мансийске. ул. Дунина-Горкавича д6. · Пн-Пт 10:00–19:00 Сб-Вс 10:00–17:00</p>
   <div class="contacts">
     <a href="tel:323361">323361</a>
+   <button type="button" class="business-trigger" id="business-open"
+        aria-haspopup="dialog" aria-controls="business-dialog">
+  Для организаций
+</button>
   </div>
 </header>
 
 <main class="container">
+ <h2 class="catalog-title">Каталог спецодежды</h2>
   <div class="toolbar">
     <input type="search" id="search" placeholder="Поиск по названию или описанию">
     <select id="sort">
@@ -272,6 +343,34 @@ sortSelect.onchange = renderProducts;
 
 loadFromGoogleSheets();
 setInterval(loadFromGoogleSheets, 300000);
+</script>
+ <dialog id="business-dialog" class="business-dialog"
+        aria-labelledby="business-title" aria-describedby="business-intro">
+  <h2 id="business-title">Для организаций</h2>
+
+  <p id="business-intro">
+    Подберём спецодежду, рабочую обувь и аксессуары для вашей команды.
+    Позвоните, чтобы уточнить наличие, цены и условия закупки.
+  </p>
+
+  <p><strong>Телефон:</strong> <a href="tel:+79991764395">+7 999 176-43-95</a></p>
+  <p><strong>Электронная почта:</strong> уточните по телефону.</p>
+  <p>Для расчёта подготовьте список товаров, количество и нужные размеры.</p>
+
+  <form method="dialog">
+    <button type="submit" class="business-close" autofocus>Закрыть</button>
+  </form>
+</dialog>
+
+<script>
+{
+  const businessDialog = document.getElementById("business-dialog");
+  const businessOpen = document.getElementById("business-open");
+
+  businessOpen.addEventListener("click", () => {
+    if (!businessDialog.open) businessDialog.showModal();
+  });
+}
 </script>
 </body>
 </html>
